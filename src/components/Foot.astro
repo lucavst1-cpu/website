@@ -1,0 +1,147 @@
+---
+/**
+ * 05 / Foot (D14).
+ *
+ * The research credits, as plain text and never as logos. A row of logos is the
+ * universal visual grammar of "our partners", and on a page whose only call to action
+ * is "become a pilot partner" that would imply relationships that do not exist.
+ *
+ * "Spoke with" rather than "interviewed", because several of these were company visits
+ * rather than recorded interviews, and the label has to be true.
+ *
+ * Left out on purpose: the GP practice and the home-care service, both small private
+ * healthcare parties, one already anonymised in the research base. And the Flemish
+ * minister, because no interview actually took place.
+ */
+
+import { CONTACT_EMAIL } from "../lib/consent";
+import { t, pathFor, type Lang } from "../i18n";
+import { PRIVACY_READY } from "../lib/org";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === "en" ? "nl" : "en";
+
+const spokeWith = [
+  "AG Vespa",
+  "Arcadis",
+  "BAM Belgium",
+  "Bureau Bouwtechniek",
+  "Eiffage",
+  "Embuild",
+  "Matexi",
+  "Sweco",
+  "VOKA",
+];
+
+const year = new Date().getFullYear();
+---
+
+<footer class="foot" data-journey="1">
+  <div class="wrap">
+    <div class="credits" data-reveal>
+      <h2 class="label">{s.foot.creditsLabel}</h2>
+      <p class="names">{spokeWith.join(" \u00B7 ")}</p>
+      <p class="note">{s.foot.creditsNote}</p>
+    </div>
+
+    <div class="meta" data-reveal>
+      <ul class="langs">
+        <li><a href={pathFor(lang)} aria-current="true">{s.meta.langName}</a></li>
+        <li><a href={pathFor(other)} hreflang={other}>{s.meta.otherLangName}</a></li>
+      </ul>
+
+      <p class="note">{s.foot.about}</p>
+
+      {/* The privacy link appears only once the notice names real controllers at a
+          real address (org.ts). A notice with placeholders in it is worse than no
+          link, and this makes publishing one by accident impossible. */}
+      <p class="note">
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        {PRIVACY_READY && (
+          <>
+            {" · "}
+            <a href={`${pathFor(lang)}privacy/`}>{s.foot.privacy}</a>
+          </>
+        )}
+        {" · "}
+        {year}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    position: relative;
+    color: var(--journey-ink, var(--ink-dark));
+    transition: color 0.5s ease;
+    padding-block: clamp(70px, 14vh, 150px) clamp(40px, 8vh, 80px);
+  }
+
+  .wrap {
+    padding-left: var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: clamp(36px, 6vw, 90px);
+    max-width: 1060px;
+    align-items: start;
+  }
+
+  .label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.68;
+    margin: 0 0 16px;
+    font-weight: 400;
+  }
+
+  .names {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2.1vw, 25px);
+    line-height: 1.38;
+    margin: 0 0 16px;
+    max-width: 34ch;
+  }
+
+  .note {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.65;
+    opacity: 0.68;
+    margin: 0 0 14px;
+    max-width: 42ch;
+  }
+
+  .note:last-child {
+    margin-bottom: 0;
+  }
+
+  .langs {
+    display: flex;
+    gap: 16px;
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .langs a {
+    text-decoration: none;
+    opacity: 0.6;
+  }
+
+  .langs a[aria-current] {
+    opacity: 1;
+  }
+</style>

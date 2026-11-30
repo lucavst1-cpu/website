@@ -1,0 +1,144 @@
+---
+/**
+ * Navigation (D23): absent from the first screen, revealed on first scroll.
+ *
+ * The wordmark is plain type on purpose. "Cool Down" is a working title that will be
+ * replaced (D2), so nothing in the identity may depend on it.
+ */
+
+import { t, pathFor, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === "en" ? "nl" : "en";
+---
+
+<header class="nav" data-nav>
+  <a class="nav__mark" href={pathFor(lang)}>Cool&nbsp;Down</a>
+
+  <nav class="nav__right" aria-label={lang === "nl" ? "Hoofdnavigatie" : "Primary"}>
+    <ul class="nav__langs">
+      <li><a href={pathFor(lang)} aria-current="true">{lang.toUpperCase()}</a></li>
+      <li><a href={pathFor(other)} hreflang={other}>{other.toUpperCase()}</a></li>
+    </ul>
+    <a class="nav__cta" href="#contact">{s.nav.cta}</a>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    color: var(--journey-ink, var(--ink-light));
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease, color 0.45s ease;
+  }
+
+  /* a scrim in the journey's own colour, so content scrolling underneath never
+     collides with the navigation. It follows the transformation rather than
+     sitting on top of it as a bar */
+  .nav::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 auto;
+    height: calc(100% + env(safe-area-inset-top, 0px) + 44px);
+    /* opaque for the bar's own height, then faded out. The Adapt lanes are large type
+       travelling underneath, so a weak scrim lets the wordmark collide with them. */
+    background: linear-gradient(
+      to bottom,
+      var(--journey, var(--heat-900)) 0%,
+      var(--journey, var(--heat-900)) 56%,
+      transparent 100%
+    );
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .nav.is-shown {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .nav__mark {
+    font-family: var(--font-display);
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .nav__right {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 3vw, 28px);
+  }
+
+  .nav__langs {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .nav__langs a {
+    text-decoration: none;
+    opacity: 0.55;
+  }
+
+  .nav__langs a[aria-current] {
+    opacity: 1;
+  }
+
+  .nav__cta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    padding: 8px 13px;
+    white-space: nowrap;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .nav__cta:hover,
+  .nav__cta:focus-visible {
+    background: currentColor;
+  }
+
+  .nav__cta:hover span,
+  .nav__cta:focus-visible {
+    mix-blend-mode: difference;
+  }
+
+  @media (max-width: 520px) {
+    .nav__cta {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav {
+      transition: none;
+    }
+  }
+</style>

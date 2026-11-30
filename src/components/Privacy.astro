@@ -1,0 +1,201 @@
+---
+/**
+ * The privacy notice page (D28, D30).
+ *
+ * A document rather than an experience. It sits at the cool end of the palette with no
+ * heat field and no journey, because somebody arriving here wants to read something and
+ * leave, not be performed at.
+ *
+ * While the controllers and the shared address are unfilled, the page carries a visible
+ * draft banner and is kept out of the footer and the sitemap (see org.ts).
+ */
+
+import Base from "../layouts/Base.astro";
+import { t, pathFor, type Lang } from "../i18n";
+import { privacyCopy } from "../i18n/privacy";
+import { CONTROLLERS, PRIVACY_EMAIL, DPA, RETENTION_MONTHS, PRIVACY_READY } from "../lib/org";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const c = privacyCopy(lang);
+
+const controllerNames =
+  CONTROLLERS.length > 0
+    ? CONTROLLERS.length > 1
+      ? CONTROLLERS.slice(0, -1).join(", ") +
+        (lang === "nl" ? " en " : " and ") +
+        CONTROLLERS[CONTROLLERS.length - 1]
+      : CONTROLLERS[0]
+    : lang === "nl"
+      ? "[namen nog in te vullen]"
+      : "[names still to be filled in]";
+
+/** Tokens kept out of the copy so the same sentences serve both languages. */
+const fill = (text: string) =>
+  text
+    .replaceAll("{controllers}", controllerNames)
+    .replaceAll("{email}", PRIVACY_EMAIL)
+    .replaceAll("{retention}", String(RETENTION_MONTHS))
+    .replaceAll("{dpa}", DPA.name)
+    .replaceAll("{dpaSite}", DPA.site);
+
+const updated = "20.11.2026";
+---
+
+<Base
+  title={`${c.title} · Cool Down`}
+  description={c.metaDescription}
+  lang={lang}
+  skip={s.meta.skip}
+>
+  <div class="doc">
+    <header class="doc__head">
+      <a class="doc__back" href={pathFor(lang)}>{c.back}</a>
+    </header>
+
+    <main id="main" class="doc__body">
+      <h1>{c.title}</h1>
+
+      {
+        !PRIVACY_READY && (
+          <p class="draft" role="note">
+            <strong>{c.draftBanner}</strong>
+          </p>
+        )
+      }
+
+      <p class="intro">{c.intro}</p>
+
+      {
+        c.sections.map((sec) => (
+          <section class="sec">
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs?.map((p) => <p>{fill(p)}</p>)}
+            {sec.list && (
+              <ul>
+                {sec.list.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+            {sec.after && <p>{fill(sec.after)}</p>}
+          </section>
+        ))
+      }
+
+      <p class="updated">{c.updated}: {updated}</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .doc {
+    min-height: 100vh;
+    background: var(--cool-100);
+    color: var(--ink-dark);
+  }
+
+  .doc__head {
+    padding: 20px var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  .doc__back {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    opacity: 0.7;
+  }
+
+  .doc__back:hover {
+    opacity: 1;
+  }
+
+  .doc__body {
+    max-width: 68ch;
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-block: clamp(48px, 9vh, 96px) clamp(60px, 12vh, 130px);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(34px, 6vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0 0 26px;
+  }
+
+  .draft {
+    border: 2px solid var(--heat-500);
+    color: var(--heat-500);
+    padding: 15px 17px;
+    margin: 0 0 30px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .draft strong {
+    font-weight: 500;
+  }
+
+  .intro {
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.55;
+    margin: 0 0 clamp(36px, 6vh, 60px);
+  }
+
+  .sec {
+    margin-bottom: clamp(32px, 5vh, 52px);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1.1;
+    margin: 0 0 12px;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.62;
+    margin: 0 0 13px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  ul {
+    margin: 0 0 13px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 9px 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .updated {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+    margin-top: clamp(40px, 7vh, 72px);
+    padding-top: 16px;
+    border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  }
+</style>

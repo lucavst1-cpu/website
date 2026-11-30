@@ -1,0 +1,493 @@
+---
+/**
+ * 04 / Become a pilot partner (D4, D8, D28, D29).
+ *
+ * One action, three doors. Nothing on this page matters if this section does not work.
+ *
+ * There is no warm conversation waiting (D29), so this has to open a cold one. That
+ * means the ask must look small at the moment of asking: a stranger is being invited
+ * to volunteer their site, and they need to see exactly what that costs them.
+ *
+ * The form is a real form. With JavaScript it posts JSON and answers in place; without
+ * it, the browser posts it normally and the endpoint redirects back here with the
+ * outcome. Either way the submission is stored or the person is told it was not.
+ */
+
+import { CONTACT_EMAIL, CONSENT_TEXT, PROTECTION_NOTE } from "../lib/consent";
+import { t, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang).contact;
+
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title" data-journey="0.88">
+  <div class="wrap">
+    <p class="kicker" data-reveal>{s.kicker}</p>
+    <h2 class="contact__lead" id="contact-title" data-reveal>{s.lead}</h2>
+    <p class="contact__body" data-reveal>{s.body}</p>
+
+    <div class="grid">
+      <div class="form-col" data-reveal>
+      <form
+        class="form"
+        id="contact-form"
+        method="post"
+        action="/api/contact"
+        novalidate
+        data-status={JSON.stringify(s.status)}
+      >
+        <input type="hidden" name="locale" value={lang} />
+
+        <fieldset class="doors">
+          <legend class="label">{s.doorsLegend}</legend>
+          {
+            s.doors.map((d, i) => (
+              <label class="door">
+                <input type="radio" name="kind" value={d.value} required={i === 0} />
+                <span class="door__t">{d.label}</span>
+              </label>
+            ))
+          }
+          <p class="err" data-err="kind" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="row">
+          <div class="field">
+            <label class="label" for="f-name">{s.name}</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required />
+            <p class="err" data-err="name" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="f-org">{s.organisation}</label>
+            <input id="f-org" name="organisation" type="text" autocomplete="organization" required />
+            <p class="err" data-err="organisation" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="label" for="f-role">{s.role} <span class="opt">{s.optional}</span></label>
+            <input id="f-role" name="role" type="text" autocomplete="organization-title" />
+            <p class="err" data-err="role" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="f-email">{s.email}</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required />
+            <p class="err" data-err="email" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="f-msg">{s.message} <span class="opt">{s.optional}</span></label>
+          <textarea id="f-msg" name="message" rows="3"></textarea>
+          <p class="err" data-err="message" aria-live="polite"></p>
+        </div>
+
+        {/* One checkbox, unticked, covering the data processing and nothing else.
+            Never bundled with terms and conditions (D28). */}
+        <div class="consent">
+          <label class="consent__box">
+            <input type="checkbox" name="consent" value="true" required />
+            <span>{CONSENT_TEXT[lang]}</span>
+          </label>
+          <p class="err" data-err="consent" aria-live="polite"></p>
+        </div>
+
+        {turnstileKey && (
+          <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="auto"></div>
+        )}
+
+        <button class="submit" type="submit">{s.send}</button>
+
+        <noscript>
+          <p class="note">
+            {s.noscript} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </p>
+        </noscript>
+      </form>
+
+      {/* Outside the form on purpose: on success the form is hidden, and a
+          confirmation inside it would disappear along with it. */}
+      <p class="status" id="form-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <aside class="side" data-reveal>
+        <h3 class="label">{s.sideLabel}</h3>
+        <p class="note">{PROTECTION_NOTE[lang]}</p>
+
+        <h3 class="label side__gap">{s.directLabel}</h3>
+        <p class="direct">
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
+        <p class="note">{s.directNote}</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{turnstileKey && (
+  <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+)}
+
+<style>
+  .contact {
+    position: relative;
+    color: var(--journey-ink, var(--ink-dark));
+    transition: color 0.5s ease;
+    padding-block: clamp(90px, 20vh, 220px);
+  }
+
+  .wrap {
+    padding-left: var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.68;
+    margin: 0 0 clamp(28px, 6vh, 56px);
+  }
+
+  .contact__lead {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 66px);
+    line-height: 1.03;
+    letter-spacing: -0.015em;
+    max-width: 19ch;
+    margin: 0 0 clamp(22px, 4vh, 38px);
+    text-wrap: balance;
+  }
+
+  .contact__body {
+    font-size: clamp(16.5px, 1.4vw, 19px);
+    line-height: 1.58;
+    max-width: 54ch;
+    margin: 0 0 clamp(44px, 8vh, 86px);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 86px);
+    max-width: 1060px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.68;
+    margin: 0 0 9px;
+    padding: 0;
+    font-weight: 400;
+  }
+
+  .opt {
+    opacity: 0.6;
+    letter-spacing: 0.08em;
+  }
+
+  .form-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  /* `display` on the element beats the browser's own [hidden] rule, so hiding the
+     form with the attribute needs saying explicitly. */
+  .form[hidden] {
+    display: none;
+  }
+
+  .doors {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+
+  .doors .label {
+    grid-column: 1 / -1;
+  }
+
+  .door {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    padding: 15px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .door:hover {
+    border-color: currentColor;
+  }
+
+  .door:has(input:checked) {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .door input {
+    accent-color: currentColor;
+    margin: 0;
+    flex: none;
+  }
+
+  .door__t {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-radius: 0;
+    padding: 9px 0;
+    transition: border-color 0.2s ease;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom-color: currentColor;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .consent__box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    max-width: 60ch;
+    cursor: pointer;
+  }
+
+  .consent__box input {
+    margin: 3px 0 0;
+    accent-color: currentColor;
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+
+  .err {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin: 7px 0 0;
+    min-height: 0;
+  }
+
+  .err:empty {
+    display: none;
+  }
+
+  .submit {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    padding: 15px 34px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+  }
+
+  .submit:hover:not(:disabled) {
+    background: var(--ink-dark);
+    color: var(--cool-300);
+  }
+
+  .submit:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  .status {
+    font-size: 15.5px;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .status.is-bad {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  .note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.72;
+    margin: 0;
+    max-width: 44ch;
+  }
+
+  .side__gap {
+    margin-top: clamp(28px, 5vh, 44px);
+  }
+
+  .direct {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.4vw, 28px);
+    margin: 0 0 10px;
+    word-break: break-word;
+  }
+
+  .direct a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door,
+    .submit,
+    input,
+    textarea {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  const status = document.getElementById("form-status");
+
+  if (form && status) {
+    // The copy lives in the dictionary, not in this file, so both languages say the
+    // same things and a change lands in one place.
+    const S = JSON.parse(form.dataset.status || "{}") as Record<string, string>;
+
+    const errorFor = (field: string) =>
+      form.querySelector<HTMLElement>(`[data-err="${field}"]`);
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>("[data-err]").forEach((el) => (el.textContent = ""));
+    };
+
+    const say = (text: string, bad = false) => {
+      status.textContent = text;
+      status.classList.toggle("is-bad", bad);
+    };
+
+    // If the page came back from a no-JavaScript submit, report the outcome.
+    const sent = new URLSearchParams(location.search).get("sent");
+    if (sent === "ok") {
+      form.hidden = true;
+      say(S.ok);
+    } else if (sent === "failed") {
+      say(S.failed, true);
+    } else if (sent === "invalid") {
+      say(S.invalid, true);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const button = form.querySelector<HTMLButtonElement>(".submit");
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      if (button) button.disabled = true;
+      say(S.sending);
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...data, consent: data.consent === "true" }),
+        });
+        const body = (await res.json()) as {
+          ok?: boolean;
+          errors?: Record<string, string>;
+          error?: string;
+        };
+
+        if (body.ok) {
+          form.hidden = true;
+          say(S.ok);
+          return;
+        }
+
+        if (body.errors) {
+          for (const [field, message] of Object.entries(body.errors)) {
+            const el = errorFor(field);
+            if (el) el.textContent = message;
+          }
+          const first = form.querySelector<HTMLElement>("[data-err]:not(:empty)");
+          say(S.checkFields, true);
+          first?.scrollIntoView({ block: "center", behavior: "smooth" });
+        } else {
+          // Never claim it was sent. If the server could not store it, say so.
+          say(body.error || S.failed, true);
+        }
+      } catch {
+        say(S.offline, true);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>

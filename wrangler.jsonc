@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cooldown-site",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // No "main" or "assets" here on purpose. The Cloudflare Vite plugin that the Astro
+  // adapter uses supplies the worker entry and the static assets itself, and a "main"
+  // pointing at ./dist would stop `npm run dev` from starting before a first build.
+
+  // Created with an EU location hint, so submissions stay in the EU (D28).
+  // Run: npx wrangler d1 create cooldown --location weur
+  // then paste the printed database_id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cooldown",
+      "database_id": "PASTE_DATABASE_ID_HERE",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+
+  // Astro enables sessions through KV whether or not the site uses them, and a binding
+  // without an id fails the deploy. Create one and paste the id:
+  //   npx wrangler kv namespace create SESSION
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "PASTE_KV_NAMESPACE_ID_HERE"
+    }
+  ],
+
+  "observability": { "enabled": true }
+
+  // Secrets are never written here. Set them with `npx wrangler secret put NAME`:
+  //   TURNSTILE_SECRET   verifies the form is not a bot
+  //   BREVO_API_KEY      sends the notification and the confirmation
+  //   MAIL_TO            the shared team inbox that receives submissions
+  //   MAIL_FROM          a verified sender address on your domain
+  //   ADMIN_TOKEN        read access to /api/submissions
+}

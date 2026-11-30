@@ -1,0 +1,363 @@
+---
+/**
+ * 02 / Analyse. The turn (D22).
+ *
+ * This is where the page changes register: the haze clears, monospace arrives, and
+ * every figure carries its source. The palette desaturates at the same moment, so the
+ * clearing and the arrival of clarity are one event rather than two.
+ *
+ * Written forward, never as deployed kit (D10): the installation is ready when a
+ * partner is. The partner-side data requirement is stated here rather than hidden
+ * until after contact, because it is part of why the offer is credible.
+ */
+
+import { t, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang).analyse;
+---
+
+<section class="analyse" id="analyse" aria-labelledby="analyse-title" data-journey="0.46">
+  <p class="kicker" data-reveal>{s.kicker}</p>
+
+  <h2 class="analyse__lead" id="analyse-title" data-reveal>{s.lead}</h2>
+
+  <p class="analyse__body" data-reveal>{s.body}</p>
+
+  <div class="table" data-reveal role="table" aria-label={s.tableLabel}>
+    <div class="table__head" role="row">
+      {s.tableHead.map((h) => <span role="columnheader">{h}</span>)}
+    </div>
+    {
+      s.quantities.map((q) => (
+        <div class:list={["table__row", q.lead && "is-lead"]} role="row">
+          <span class="table__name" role="cell">{q.name}</span>
+          <span class="table__sym" role="cell">{q.symbol}</span>
+          <span class="table__unit" role="cell">{q.unit}</span>
+          <span class="table__settles" role="cell">{q.settles}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="pair">
+    <div class="pair__col" data-reveal>
+      <h3 class="label">{s.needLabel}</h3>
+      <ul class="list">{s.need.map((x) => <li>{x}</li>)}</ul>
+      <p class="note">{s.needNote}</p>
+    </div>
+
+    <div class="pair__col" data-reveal>
+      <h3 class="label">{s.getLabel}</h3>
+      <ul class="list">{s.get.map((x) => <li>{x}</li>)}</ul>
+      <p class="note">{s.getNote}</p>
+    </div>
+  </div>
+
+  <div class="stat" data-reveal>
+    <span class="stat__n">{s.statN}</span>
+    <span class="stat__t">{s.statT}</span>
+    <span class="src">{s.statSrc}</span>
+  </div>
+
+  <div class="firsthand" data-reveal>
+    <p class="firsthand__q">{s.firsthand}</p>
+    <p class="src">{s.firsthandSrc}</p>
+  </div>
+
+  <div class="ask" data-reveal>
+    <h3 class="ask__title">{s.askTitle}</h3>
+    <p class="analyse__body">{s.askBody}</p>
+    <div class="doors">
+      {
+        s.doors.map((d) => (
+          <a class="door" href="#contact">
+            <span class="door__n">{d.n}</span>
+            <span class="door__t">{d.t}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .analyse {
+    position: relative;
+    color: var(--journey-ink, var(--ink-dark));
+    transition: color 0.5s ease;
+    padding-block: clamp(90px, 20vh, 220px);
+    padding-left: var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.68;
+    margin: 0 0 clamp(28px, 6vh, 56px);
+  }
+
+  .analyse__lead {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 5.2vw, 70px);
+    line-height: 1.03;
+    letter-spacing: -0.015em;
+    max-width: 18ch;
+    margin: 0 0 clamp(26px, 5vh, 46px);
+    text-wrap: balance;
+  }
+
+  .analyse__body {
+    font-size: clamp(16.5px, 1.4vw, 19px);
+    line-height: 1.58;
+    max-width: 56ch;
+    margin: 0;
+  }
+
+  /* --- the instrument table: this is the register shift --- */
+  .table {
+    margin-top: clamp(48px, 9vh, 92px);
+    max-width: 1020px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table__head,
+  .table__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) 58px 48px minmax(0, 1.9fr);
+    gap: 14px;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .table__head {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    border-bottom-width: 1px;
+    padding-bottom: 10px;
+  }
+
+  .table__row {
+    font-size: 13.5px;
+    line-height: 1.45;
+    border-bottom-color: color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  .table__row.is-lead {
+    border-bottom-color: currentColor;
+  }
+
+  .table__row.is-lead .table__name,
+  .table__row.is-lead .table__sym,
+  .table__row.is-lead .table__settles {
+    font-weight: 500;
+  }
+
+  .table__row.is-lead .table__settles::after {
+    content: " ←";
+    opacity: 0.5;
+  }
+
+  .table__sym,
+  .table__unit {
+    opacity: 0.72;
+  }
+
+  .table__settles {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    opacity: 0.86;
+  }
+
+  @media (max-width: 720px) {
+    .table__head {
+      display: none;
+    }
+
+    .table__row {
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      padding-block: 18px;
+    }
+
+    .table__name {
+      font-weight: 500;
+    }
+
+    .table__sym {
+      text-align: right;
+    }
+
+    .table__unit {
+      grid-column: 2;
+      text-align: right;
+      font-size: 11px;
+    }
+
+    .table__settles {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+    }
+  }
+
+  /* --- give and get --- */
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: clamp(30px, 5vw, 70px);
+    margin-top: clamp(56px, 10vh, 110px);
+    max-width: 1020px;
+  }
+
+  .pair__col {
+    min-width: 0;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin: 0 0 16px;
+    font-weight: 400;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .list li {
+    padding: 11px 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  }
+
+  .note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0.62;
+    margin: 16px 0 0;
+  }
+
+  /* --- supporting figure --- */
+  .stat {
+    margin-top: clamp(56px, 10vh, 110px);
+    max-width: 44ch;
+  }
+
+  .stat__n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(34px, 4.6vw, 58px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 14px;
+  }
+
+  .stat__t {
+    display: block;
+    font-size: 16px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .src {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    opacity: 0.6;
+    margin: 0;
+    max-width: 54ch;
+  }
+
+  .firsthand {
+    margin-top: clamp(44px, 8vh, 90px);
+    max-width: 50ch;
+    border-left: 2px solid currentColor;
+    padding-left: clamp(16px, 2.5vw, 28px);
+  }
+
+  .firsthand__q {
+    font-family: var(--font-display);
+    font-size: clamp(19px, 2.2vw, 27px);
+    line-height: 1.22;
+    margin: 0 0 12px;
+  }
+
+  /* --- the ask --- */
+  .ask {
+    margin-top: clamp(70px, 13vh, 150px);
+    max-width: 760px;
+  }
+
+  .ask__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(24px, 3.4vw, 44px);
+    line-height: 1.06;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-top: clamp(28px, 5vh, 46px);
+  }
+
+  .door {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    padding: 18px 20px;
+    transition: background 0.28s ease, color 0.28s ease;
+  }
+
+  .door:hover,
+  .door:focus-visible {
+    background: var(--ink-dark);
+    color: var(--mid-400);
+  }
+
+  .door__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+
+  .door__t {
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door {
+      transition: none;
+    }
+  }
+</style>

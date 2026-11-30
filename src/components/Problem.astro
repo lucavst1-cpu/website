@@ -1,0 +1,195 @@
+---
+/**
+ * 01 / The Problem.
+ *
+ * Every figure here is in CLAIMS-AND-FIGURES.md with its evidence id, and every one
+ * shows its source in visible text (standing rule 1). Ranges stay ranges. Nothing is
+ * rounded in a direction that flatters the argument.
+ */
+
+import { t, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang).problem;
+---
+
+<section class="problem" id="problem" aria-labelledby="problem-title" data-journey="0.22">
+  <p class="kicker" data-reveal>{s.kicker}</p>
+
+  <h2 class="problem__lead" id="problem-title" data-reveal>
+    {s.lead.before}<em>{s.lead.em}</em>{s.lead.after}
+  </h2>
+  <p class="src" data-reveal>{s.leadSrc}</p>
+
+  {/* The second lead exists because the first one only speaks to half the audience.
+      A municipal adviser acts on mortality; a facilities manager has no mortality line
+      in a budget and needs to see heat as something that costs output. */}
+  <h2 class="problem__lead problem__lead--2" data-reveal>
+    {s.lead2.before}<em>{s.lead2.em}</em>{s.lead2.after}
+  </h2>
+  <p class="src" data-reveal>{s.lead2Src}</p>
+
+  <p class="problem__pivot" data-reveal>{s.pivot}</p>
+
+  <p class="problem__body" data-reveal>{s.body}</p>
+
+  <ul class="figures" data-reveal>
+    {
+      s.figures.map((f) => (
+        <li class="figure">
+          <span class="figure__n">{f.n}</span>
+          <span class="figure__t">{f.t}</span>
+          <span class="src">{f.src}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="paradox" data-reveal>
+    <h3 class="paradox__title">{s.paradoxTitle}</h3>
+    <p class="problem__body">{s.paradoxBody}</p>
+    <p class="src">{s.paradoxSrc}</p>
+  </div>
+
+  <p class="problem__turn" data-reveal>{s.turn}</p>
+</section>
+
+<style>
+  .problem {
+    position: relative;
+    color: var(--journey-ink, var(--ink-light));
+    transition: color 0.5s ease;
+    padding-block: clamp(90px, 20vh, 220px);
+    padding-left: var(--gutter);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin: 0 0 clamp(28px, 6vh, 56px);
+  }
+
+  .problem__lead {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 5.6vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    max-width: 19ch;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+
+  .problem__lead em {
+    font-style: normal;
+    /* The figure is the point of the sentence, so it is marked by a rule under it
+       rather than by italics, which a condensed face does not carry well. */
+    box-shadow: inset 0 -0.08em 0 currentColor;
+  }
+
+  .problem__lead--2 {
+    margin-top: clamp(40px, 7vh, 76px);
+  }
+
+  .problem__pivot {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    max-width: 46ch;
+    margin: clamp(26px, 4vh, 44px) 0 0;
+    padding-top: 14px;
+    border-top: 1px solid currentColor;
+  }
+
+  .src {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    opacity: 0.62;
+    margin: 0;
+    max-width: 54ch;
+  }
+
+  .problem__body {
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.55;
+    max-width: 54ch;
+    margin: clamp(34px, 6vh, 60px) 0 0;
+  }
+
+  .figures {
+    list-style: none;
+    margin: clamp(48px, 9vh, 96px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: clamp(26px, 4vw, 54px);
+    max-width: 1080px;
+  }
+
+  .figure {
+    min-width: 0;
+    border-top: 1px solid currentColor;
+    padding-top: 16px;
+  }
+
+  .figure__n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(26px, 3.2vw, 40px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+  }
+
+  .figure__t {
+    display: block;
+    font-size: 15.5px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+    max-width: 32ch;
+  }
+
+  .paradox {
+    margin-top: clamp(60px, 12vh, 130px);
+    max-width: 54ch;
+  }
+
+  .paradox__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(24px, 3.4vw, 42px);
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .paradox .problem__body {
+    margin-top: 20px;
+  }
+
+  .paradox .src {
+    margin-top: 14px;
+  }
+
+  .problem__turn {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 36px);
+    line-height: 1.16;
+    max-width: 26ch;
+    margin: clamp(70px, 14vh, 150px) 0 0;
+    text-wrap: balance;
+  }
+</style>

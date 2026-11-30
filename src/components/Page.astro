@@ -1,0 +1,58 @@
+---
+/**
+ * The whole page, once, in whichever language it is given.
+ *
+ * Both routes render this. Duplicating the composition per language is how bilingual
+ * sites drift apart, so the only thing that differs between / and /nl/ is one prop.
+ */
+
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Hero from "./Hero.astro";
+import Problem from "./Problem.astro";
+import Analyse from "./Analyse.astro";
+import Adapt from "./Adapt.astro";
+import Contact from "./Contact.astro";
+import Foot from "./Foot.astro";
+import { t, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<Base title={s.meta.title} description={s.meta.description} lang={lang} skip={s.meta.skip}>
+  <!-- one continuous ground for the whole page; its colour is interpolated from scroll
+       position, so the transformation never happens "between" sections -->
+  <div class="journey" aria-hidden="true"></div>
+
+  <Nav lang={lang} />
+
+  <div id="top"></div>
+  <Hero />
+
+  <main id="main">
+    <Problem lang={lang} />
+    <Analyse lang={lang} />
+    <Adapt lang={lang} />
+    <Contact lang={lang} />
+  </main>
+
+  <Foot lang={lang} />
+</Base>
+
+<style is:global>
+  .journey {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--journey, var(--heat-900));
+  }
+</style>
+
+<script>
+  import "../scripts/journey.js";
+</script>

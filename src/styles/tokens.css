@@ -1,0 +1,32 @@
+/* Cool Down design tokens.
+   Direction 02 "The Shimmer" (D20): scorched red resolving into mist and sage.
+   The colour journey is driven by scroll, so these are the anchors it interpolates between. */
+
+:root {
+  /* --- the journey, hot to cool --- */
+  --heat-900: #2e0c06; /* deep maroon, top of the hero */
+  --heat-700: #a81a0e;
+  --heat-500: #c41e12; /* scorched red */
+  --heat-300: #e8601f; /* haze orange, bottom of the hero */
+  --mid-400: #b9a89a;  /* the turn: desaturated, where Analyse sits */
+  --cool-500: #8a9c7a; /* sage */
+  --cool-300: #cfd6cb;
+  --cool-100: #f2f3ef; /* mist */
+
+  /* --- ink --- */
+  --ink: #000000;        /* hero type only (D21) */
+  --ink-dark: #16210f;   /* on cool grounds */
+  --ink-light: #ffe7de;  /* on hot grounds */
+
+  /* --- type --- */
+  /* Display face (D41). Condensed and civic: at the same width the hero line is
+     roughly twice as tall as a normal-width face, which is what gives a
+     bottom-anchored headline presence instead of a strip along the floor. */
+  --font-display: "Big Shoulders", "Archivo Narrow", "Helvetica Neue", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* --- rhythm --- */
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --measure: 66ch;
+}

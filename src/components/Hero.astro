@@ -1,0 +1,134 @@
+---
+/**
+ * Hero (D23): the full viewport, and nothing in it but the heat field and the words.
+ * No navigation, no wordmark, no subtitle, no scroll cue. Everything else appears on scroll.
+ *
+ * The type (D21, D31): full width, centred, anchored to the bottom, black.
+ * Never animated, never distorted, never recoloured. The air moves; the words do not.
+ */
+---
+
+<section class="hero" aria-labelledby="hero-title" data-journey="0">
+  <canvas class="hero__field" aria-hidden="true"></canvas>
+
+  <!-- the {" "} is explicit: Astro trims whitespace between elements, and in one-line
+       mode the word space has to survive compilation -->
+  <h1 class="hero__type" id="hero-title">
+    <span class="hero__l" data-line>Maintain</span>{" "}<span class="hero__l" data-line>Resilience</span>
+  </h1>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh; /* the line is bottom-anchored, so browser chrome must not eat it */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--heat-900), var(--heat-500) 56%, var(--heat-300));
+  }
+
+  .hero__field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* if WebGL is unavailable the canvas is hidden and the gradient above stands in */
+  .hero.no-webgl .hero__field {
+    display: none;
+  }
+
+  .hero__type {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0 var(--gutter) clamp(10px, 2.4vh, 30px);
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(clamp(10px, 2.4vh, 30px) + env(safe-area-inset-bottom, 0px));
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 0.82;
+    letter-spacing: -0.005em;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* one line on wide screens, two stacked and each fitted to the width on narrow ones */
+  .hero__l {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .hero__type.is-stacked .hero__l {
+    display: block;
+  }
+
+  /* pre-fit size, replaced by the fitter as soon as the font is ready */
+  .hero__type {
+    font-size: clamp(34px, 9.4vw, 150px);
+  }
+</style>
+
+<script>
+  import { initHeatField } from "../scripts/heat-field.js";
+  import { field } from "../scripts/field.js";
+
+  const hero = document.querySelector(".hero");
+  const canvas = hero?.querySelector(".hero__field");
+  const type = hero?.querySelector(".hero__type");
+  const lines = type ? Array.from(type.querySelectorAll("[data-line]")) : [];
+
+  // distortion locked at 10 (D21 review, 20 Nov 2026)
+  if (canvas) field.instance = initHeatField(canvas, { distort: 0.1 });
+
+  /**
+   * "Runs the full width" is a measurement, not a guess, so the type is fitted to the
+   * available width rather than approximated with a vw clamp. Below 560px it stacks,
+   * because one line of nineteen characters gets too small to carry the screen.
+   */
+  function fitType() {
+    if (!type || !lines.length) return;
+
+    const stacked = window.innerWidth < 560;
+    type.classList.toggle("is-stacked", stacked);
+
+    const style = getComputedStyle(type);
+    const avail =
+      type.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (avail <= 0) return;
+
+    // A Range measures the *text*. scrollWidth on a block element returns at least the
+    // block's own width, which silently under-fits the line.
+    const textWidth = (node) => {
+      const r = document.createRange();
+      r.selectNodeContents(node);
+      return r.getBoundingClientRect().width;
+    };
+
+    const PROBE = 100;
+    type.style.fontSize = PROBE + "px";
+
+    let scale = Infinity;
+    if (stacked) {
+      for (const l of lines) {
+        const w = textWidth(l);
+        if (w > 0) scale = Math.min(scale, avail / w);
+      }
+    } else {
+      const w = textWidth(type);
+      if (w > 0) scale = avail / w;
+    }
+
+    type.style.fontSize = scale === Infinity ? "" : Math.floor(PROBE * scale) + "px";
+  }
+
+  fitType();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitType);
+  window.addEventListener("resize", fitType);
+  window.addEventListener("orientationchange", fitType);
+</script>
